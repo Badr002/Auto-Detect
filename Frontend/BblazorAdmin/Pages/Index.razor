@@ -1,0 +1,61 @@
+@page "/"
+
+<div class="row">
+    <div class="col-md-12">
+        <h1>Admin Dashboard</h1>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">Total Bugs</h5>
+                <h2>@totalBugs</h2>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">Resolved</h5>
+                <h2>@resolvedBugs</h2>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5 class="card-title">In Progress</h5>
+                <h2>@inProgressBugs</h2>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h5 class="card-title">Critical</h5>
+                <h2>@criticalBugs</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int totalBugs = 0;
+    private int resolvedBugs = 0;
+    private int inProgressBugs = 0;
+    private int criticalBugs = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // TODO: Load metrics from API
+        totalBugs = 45;
+        resolvedBugs = 32;
+        inProgressBugs = 8;
+        criticalBugs = 5;
+    }
+}

@@ -1,0 +1,59 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        dotnet-version: ['8.0.x']
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: ${{ matrix.dotnet-version }}
+    
+    - name: Restore dependencies
+      run: dotnet restore Backend/Backend.sln
+    
+    - name: Build
+      run: dotnet build Backend/Backend.sln --no-restore
+    
+    - name: Run tests
+      run: dotnet test Backend/Backend.sln --no-build --verbosity normal
+
+  frontend:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        node-version: ['18.x']
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: ${{ matrix.node-version }}
+    
+    - name: Install dependencies
+      run: npm ci
+      working-directory: Frontend/AngularDashboard
+    
+    - name: Build
+      run: npm run build
+      working-directory: Frontend/AngularDashboard
+    
+    - name: Run tests
+      run: npm test -- --watch=false --browsers=ChromeHeadless
+      working-directory: Frontend/AngularDashboard

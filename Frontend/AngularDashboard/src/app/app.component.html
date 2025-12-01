@@ -1,0 +1,260 @@
+<div class="main-container">
+  <!-- Navigation Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">🐛</div>
+      <h2>Auto-Detect</h2>
+    </div>
+
+    <div class="nav-menu">
+      <button 
+        class="nav-item" 
+        [class.active]="activeTab === 'dashboard'"
+        (click)="setActiveTab('dashboard')">
+        <span class="icon">📊</span>
+        <span class="label">Dashboard</span>
+      </button>
+      <button 
+        class="nav-item" 
+        [class.active]="activeTab === 'bugs'"
+        (click)="setActiveTab('bugs')">
+        <span class="icon">🐛</span>
+        <span class="label">Bug Reports</span>
+      </button>
+      <button 
+        class="nav-item" 
+        [class.active]="activeTab === 'tickets'"
+        (click)="setActiveTab('tickets')">
+        <span class="icon">🎫</span>
+        <span class="label">Tickets</span>
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="api-status" [class.online]="apiHealth">
+        <div class="status-dot"></div>
+        <span>{{ apiHealth ? 'API Online' : 'API Offline' }}</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content-area">
+    <!-- Dashboard Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'dashboard'">
+      <div class="hero-section">
+        <h1>Dashboard Overview</h1>
+        <p>Real-time monitoring of bugs and tickets</p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card card-1">
+          <div class="stat-icon">🐛</div>
+          <div class="stat-body">
+            <h3>{{ stats.totalBugs }}</h3>
+            <p>Total Bugs</p>
+          </div>
+        </div>
+        <div class="stat-card card-2">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-body">
+            <h3>{{ stats.criticalBugs }}</h3>
+            <p>Critical Issues</p>
+          </div>
+        </div>
+        <div class="stat-card card-3">
+          <div class="stat-icon">🎫</div>
+          <div class="stat-body">
+            <h3>{{ stats.totalTickets }}</h3>
+            <p>Total Tickets</p>
+          </div>
+        </div>
+        <div class="stat-card card-4">
+          <div class="stat-icon">🔄</div>
+          <div class="stat-body">
+            <h3>{{ stats.openTickets }}</h3>
+            <p>Open Tickets</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <button class="action-btn btn-bug" (click)="activeTab = 'bugs'; showBugForm = true">
+          <span class="btn-icon">📝</span>
+          <span>Report Bug</span>
+        </button>
+        <button class="action-btn btn-ticket" (click)="activeTab = 'tickets'; showTicketForm = true">
+          <span class="btn-icon">✨</span>
+          <span>Create Ticket</span>
+        </button>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="recent-section">
+        <h2>Recent Bugs</h2>
+        <div class="activity-list">
+          <div class="activity-item" *ngFor="let bug of bugs.slice(0, 5)">
+            <div class="activity-indicator" [style.backgroundColor]="getSeverityColor(bug.severity)"></div>
+            <div class="activity-content">
+              <h4>{{ bug.title }}</h4>
+              <p>{{ bug.description | slice:0:50 }}...</p>
+              <span class="activity-time">{{ bug.createdAt | date:'short' }}</span>
+            </div>
+            <div class="activity-badge" [style.backgroundColor]="getSeverityColor(bug.severity)">
+              {{ bug.severity }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bugs Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'bugs'">
+      <div class="tab-header">
+        <h1>Bug Reports</h1>
+        <button class="btn-primary" (click)="showBugForm = !showBugForm">
+          <span *ngIf="!showBugForm">+ Report New Bug</span>
+          <span *ngIf="showBugForm">✕ Cancel</span>
+        </button>
+      </div>
+
+      <!-- Bug Form -->
+      <div class="form-card" *ngIf="showBugForm">
+        <form (ngSubmit)="submitBug()">
+          <div class="form-group">
+            <label>Bug Title</label>
+            <input 
+              type="text" 
+              [(ngModel)]="newBug.title" 
+              name="title"
+              placeholder="What's the bug?"
+              required>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea 
+              [(ngModel)]="newBug.description" 
+              name="description"
+              placeholder="Provide detailed information..."
+              rows="4"
+              required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Severity Level</label>
+            <select [(ngModel)]="newBug.severity" name="severity">
+              <option value="Low">🟢 Low</option>
+              <option value="Medium">🟡 Medium</option>
+              <option value="High">🟠 High</option>
+              <option value="Critical">🔴 Critical</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-submit">Submit Bug Report</button>
+        </form>
+      </div>
+
+      <!-- Bugs List -->
+      <div class="bugs-container">
+        <div class="bug-card" *ngFor="let bug of bugs">
+          <div class="bug-header">
+            <div class="bug-title">
+              <span class="severity-badge" [style.backgroundColor]="getSeverityColor(bug.severity)">
+                {{ bug.severity }}
+              </span>
+              <h3>{{ bug.title }}</h3>
+            </div>
+            <span class="bug-id">#{{ bug.bugId }}</span>
+          </div>
+          <p class="bug-description">{{ bug.description }}</p>
+          <div class="bug-footer">
+            <span class="bug-status">{{ getStatusIcon(bug.status) }} {{ bug.status }}</span>
+            <span class="bug-date">{{ bug.createdAt | date:'short' }}</span>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="bugs.length === 0">
+          <div class="empty-icon">🎉</div>
+          <p>No bugs reported yet!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tickets Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'tickets'">
+      <div class="tab-header">
+        <h1>Support Tickets</h1>
+        <button class="btn-primary" (click)="showTicketForm = !showTicketForm">
+          <span *ngIf="!showTicketForm">+ Create Ticket</span>
+          <span *ngIf="showTicketForm">✕ Cancel</span>
+        </button>
+      </div>
+
+      <!-- Ticket Form -->
+      <div class="form-card" *ngIf="showTicketForm">
+        <form (ngSubmit)="submitTicket()">
+          <div class="form-group">
+            <label>Ticket Title</label>
+            <input 
+              type="text" 
+              [(ngModel)]="newTicket.title" 
+              name="title"
+              placeholder="What do you need help with?"
+              required>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea 
+              [(ngModel)]="newTicket.description" 
+              name="description"
+              placeholder="Provide details..."
+              rows="4"
+              required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select [(ngModel)]="newTicket.priority" name="priority">
+              <option value="Low">🟢 Low</option>
+              <option value="Normal">🔵 Normal</option>
+              <option value="High">🔴 High</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-submit">Create Ticket</button>
+        </form>
+      </div>
+
+      <!-- Tickets Table -->
+      <div class="table-container">
+        <table class="tickets-table" *ngIf="tickets.length > 0">
+          <thead>
+            <tr>
+              <th>Ticket #</th>
+              <th>Title</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let ticket of tickets">
+              <td><span class="ticket-id">#{{ ticket.ticketNumber }}</span></td>
+              <td class="ticket-title">{{ ticket.title }}</td>
+              <td>
+                <span class="priority-badge" [style.backgroundColor]="getPriorityColor(ticket.priority)">
+                  {{ ticket.priority }}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge">{{ getStatusIcon(ticket.status) }} {{ ticket.status }}</span>
+              </td>
+              <td class="date-cell">{{ ticket.createdAt | date:'short' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-state" *ngIf="tickets.length === 0">
+          <div class="empty-icon">📭</div>
+          <p>No tickets created yet</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

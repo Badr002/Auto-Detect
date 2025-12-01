@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      SA_PASSWORD: "YourStrongPassword123!"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Backend/ApiGateway/Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__AutoDetectConnection=Server=sqlserver;Database=AutoDetectDB;User Id=sa;Password=YourStrongPassword123!;
+    depends_on:
+      - sqlserver
+    networks:
+      - autodetect-network
+
+  bug-detection-service:
+    build:
+      context: .
+      dockerfile: Backend/BugDetectionService/Dockerfile
+    ports:
+      - "5001:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    depends_on:
+      - sqlserver
+    networks:
+      - autodetect-network
+
+  ticket-management-service:
+    build:
+      context: .
+      dockerfile: Backend/TicketManagementService/Dockerfile
+    ports:
+      - "5002:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    depends_on:
+      - sqlserver
+    networks:
+      - autodetect-network
+
+volumes:
+  sqlserver_data:
+
+networks:
+  autodetect-network:
+    driver: bridge
